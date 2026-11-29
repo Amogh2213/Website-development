@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Registration Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f3f5f9;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    input.invalid,
+    select.invalid {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+    }
+
+    input.valid,
+    select.valid {
+      border-color: #16a34a;
+    }
+
+    .error-msg {
+      display: block;
+      color: #dc2626;
+      font-size: 0.8rem;
+      min-height: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.8rem;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .status-box {
+      margin-top: 1.25rem;
+      padding: 0.85rem;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e40af;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .pass-card {
+      margin-top: 1.5rem;
+      border: 2px dashed #2563eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .pass-header {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .pass-body {
+      padding: 1.25rem;
+    }
+
+    .pass-body h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: #111827;
+    }
+
+    .pass-body p {
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Student Event Registration</h1>
+      <p class="subtitle">Fill in your details to generate your event pass.</p>
+
+      <form id="registrationForm" novalidate>
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g., Aarav Sharma" />
+          <small class="error-msg" id="nameError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="studentId">Student ID / Roll No.</label>
+          <input type="text" id="studentId" placeholder="e.g., STU2026045" />
+          <small class="error-msg" id="idError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="email">College Email</label>
+          <input type="email" id="email" placeholder="e.g., aarav@college.edu" />
+          <small class="error-msg" id="emailError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="10-digit mobile number" />
+          <small class="error-msg" id="phoneError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="eventTrack">Select Event Track</label>
+          <select id="eventTrack">
+            <option value="">-- Choose an event --</option>
+            <option value="Web Dev Hackathon">Web Dev Hackathon</option>
+            <option value="AI & Data Workshop">AI &amp; Data Workshop</option>
+            <option value="UI/UX Design Sprint">UI/UX Design Sprint</option>
+            <option value="Tech Quiz">Tech Quiz</option>
+          </select>
+          <small class="error-msg" id="trackError"></small>
+        </div>
+
+        <button type="submit" id="submitBtn">Register &amp; Generate Pass</button>
+      </form>
+
+      <div id="statusMessage" class="status-box hidden"></div>
+
+      <div id="eventPass" class="pass-card hidden">
+        <div class="pass-header">
+          <span>OFFICIAL EVENT PASS</span>
+          <span id="passCode" class="pass-code"></span>
+        </div>
+        <div class="pass-body">
+          <h2 id="passName"></h2>
+          <p><strong>Student ID:</strong> <span id="passStudentId"></span></p>
+          <p><strong>Email:</strong> <span id="passEmail"></span></p>
+          <p><strong>Track:</strong> <span id="passTrack"></span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("registrationForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMessage = document.getElementById("statusMessage");
+    const eventPass = document.getElementById("eventPass");
+
+    const fields = {
+      fullName: {
+        input: document.getElementById("fullName"),
+        error: document.getElementById("nameError"),
+        validate: (val) =>
+          val.trim().length >= 3 ? "" : "Name must be at least 3 characters."
+      },
+      studentId: {
+        input: document.getElementById("studentId"),
+        error: document.getElementById("idError"),
+        validate: (val) =>
+          /^[A-Za-z0-9]{4,12}$/.test(val.trim())
+            ? ""
+            : "Enter a valid alphanumeric ID (4–12 characters)."
+      },
+      email: {
+        input: document.getElementById("email"),
+        error: document.getElementById("emailError"),
+        validate: (val) =>
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim())
+            ? ""
+            : "Enter a valid email address."
+      },
+      phone: {
+        input: document.getElementById("phone"),
+        error: document.getElementById("phoneError"),
+        validate: (val) =>
+          /^[6-9]\d{9}$/.test(val.trim())
+            ? ""
+            : "Enter a valid 10-digit mobile number."
+      },
+      eventTrack: {
+        input: document.getElementById("eventTrack"),
+        error: document.getElementById("trackError"),
+        validate: (val) => (val !== "" ? "" : "Please select an event track.")
+      }
+    };
+
+    function validateField(fieldKey) {
+      const { input, error, validate } = fields[fieldKey];
+      const message = validate(input.value);
+
+      error.textContent = message;
+      if (message) {
+        input.classList.add("invalid");
+        input.classList.remove("valid");
+        return false;
+      } else {
+        input.classList.remove("invalid");
+        input.classList.add("valid");
+        return true;
+      }
+    }
+
+    // Live DOM feedback as the user types or changes selection
+    Object.keys(fields).forEach((key) => {
+      const eventType = fields[key].input.tagName === "SELECT" ? "change" : "input";
+      fields[key].input.addEventListener(eventType, () => validateField(key));
+    });
+
+    function generateRandomPassCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "EVT-";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      // Validate all fields
+      const results = Object.keys(fields).map((key) => validateField(key));
+      const isFormValid = results.every(Boolean);
+
+      if (!isFormValid) {
+        statusMessage.textContent = "Please fix the highlighted errors above.";
+        statusMessage.classList.remove("hidden");
+        eventPass.classList.add("hidden");
+        return;
+      }
+
+      // Show loading state before generating pass
+      submitBtn.disabled = true;
+      eventPass.classList.add("hidden");
+      statusMessage.textContent = "Validating details & generating your event pass...";
+      statusMessage.classList.remove("hidden");
+
+      setTimeout(() => {
+        const passCode = generateRandomPassCode();
+
+        document.getElementById("passCode").textContent = passCode;
+        document.getElementById("passName").textContent = fields.fullName.input.value.trim();
+        document.getElementById("passStudentId").textContent = fields.studentId.input.value.trim().toUpperCase();
+        document.getElementById("passEmail").textContent = fields.email.input.value.trim();
+        document.getElementById("passTrack").textContent = fields.eventTrack.input.value;
+
+        statusMessage.textContent = "Registration confirmed! Your event pass is ready.";
+        eventPass.classList.remove("hidden");
+        submitBtn.disabled = false;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
